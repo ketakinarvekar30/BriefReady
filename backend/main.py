@@ -109,7 +109,11 @@ def get_current_user(
     if not SUPABASE_URL:
         raise HTTPException(
             status_code=503,
-            detail="Supabase authentication is not configured on the backend.",
+            detail=(
+                "Supabase authentication is not configured on the backend. "
+                "Set SUPABASE_URL in the backend environment and restart the service. "
+                "Also set SUPABASE_PUBLISHABLE_KEY if your project uses legacy HS256 tokens."
+            ),
         )
     parsed_url = urlparse(SUPABASE_URL)
     is_local_http = (

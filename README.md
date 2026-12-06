@@ -114,6 +114,8 @@ Add these environment variables in Render:
 
 `FRONTEND_ORIGINS` must contain the full frontend origin(s), without trailing slashes. Separate multiple origins with commas. Add any custom production domain explicitly; do not use `*`.
 
+If the API reports that Supabase authentication is not configured, add `SUPABASE_URL` to the Render backend service's **Environment** settings and redeploy. `VITE_SUPABASE_URL` is only for the frontend and does not configure backend authentication. Also set `SUPABASE_PUBLISHABLE_KEY` when supporting legacy HS256 Supabase tokens.
+
 ### Vercel: frontend
 
 Create a Vercel project connected to the same repository:

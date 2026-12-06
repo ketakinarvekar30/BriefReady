@@ -44,6 +44,16 @@ class SupabaseAuthTests(unittest.TestCase):
 
         self.assertEqual(raised.exception.status_code, 401)
 
+    def test_missing_supabase_url_reports_backend_configuration_error(self):
+        credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials="token")
+
+        with patch.object(main, "SUPABASE_URL", ""):
+            with self.assertRaises(HTTPException) as raised:
+                main.get_current_user(credentials)
+
+        self.assertEqual(raised.exception.status_code, 503)
+        self.assertIn("SUPABASE_URL", raised.exception.detail)
+
     def test_legacy_token_is_verified_with_supabase_user_endpoint(self):
         token = jwt.encode(
             {"sub": "user-123", "aud": "authenticated", "exp": int(time.time()) + 300},
