@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="565" viewBox="0 0 1160 565" fill="none">
+  <defs>
+    <linearGradient id="sidebar" x1="30" y1="30" x2="165" y2="530" gradientUnits="userSpaceOnUse"><stop stop-color="#292451"/><stop offset="1" stop-color="#191735"/></linearGradient>
+    <linearGradient id="banner" x1="210" y1="92" x2="1080" y2="152" gradientUnits="userSpaceOnUse"><stop stop-color="#EEE8FF"/><stop offset="1" stop-color="#E8E2FC"/></linearGradient>
+    <linearGradient id="purple" x1="58" y1="107" x2="180" y2="132" gradientUnits="userSpaceOnUse"><stop stop-color="#8B63F0"/><stop offset="1" stop-color="#5E45BF"/></linearGradient>
+  </defs>
+  <rect width="1160" height="565" fill="#F8F8FC"/>
+  <rect y="0" width="1160" height="39" fill="#fff"/>
+  <circle cx="18" cy="19" r="5" fill="#FD6977"/><circle cx="35" cy="19" r="5" fill="#FFBF4C"/><circle cx="52" cy="19" r="5" fill="#45C786"/>
+  <rect x="1" y="39" width="158" height="526" rx="0" fill="url(#sidebar)"/>
+  <path d="M27 67 34 54l7 13 13 7-13 7-7 13-7-13-13-7 13-7Z" fill="#A987FF"/>
+  <text x="60" y="78" fill="white" font-family="Arial,sans-serif" font-size="15" font-weight="700">BriefReady</text>
+  <rect x="14" y="103" width="130" height="37" rx="10" fill="url(#purple)"/>
+  <text x="30" y="127" fill="white" font-family="Arial,sans-serif" font-size="12">⌂</text><text x="51" y="127" fill="white" font-family="Arial,sans-serif" font-size="12">Dashboard</text>
+  <text x="30" y="172" fill="#D4D0E8" font-family="Arial,sans-serif" font-size="12">◷</text><text x="51" y="172" fill="#D4D0E8" font-family="Arial,sans-serif" font-size="12">History</text>
+  <text x="30" y="208" fill="#D4D0E8" font-family="Arial,sans-serif" font-size="12">⚙</text><text x="51" y="208" fill="#D4D0E8" font-family="Arial,sans-serif" font-size="12">Settings</text>
+  <text x="182" y="72" fill="#332F59" font-family="Arial,sans-serif" font-size="17" font-weight="700">Welcome back, Designer! 👋</text>
+  <text x="182" y="91" fill="#77748A" font-family="Arial,sans-serif" font-size="11">Let's analyse your client's request and get started.</text>
+  <rect x="182" y="103" width="952" height="58" rx="13" fill="url(#banner)"/>
+  <circle cx="216" cy="132" r="19" fill="#D9CEFF"/><path d="m215 116 4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11Z" fill="#7554DC"/>
+  <text x="250" y="128" fill="#252250" font-family="Arial,sans-serif" font-size="14" font-weight="700">AI Project Analysis</text>
+  <text x="250" y="146" fill="#55516F" font-family="Arial,sans-serif" font-size="10">Get structured insights, ask the right questions, and never miss important details.</text>
+  <rect x="182" y="171" width="952" height="377" rx="15" fill="white" stroke="#E8E4F3"/>
+  <rect x="198" y="185" width="139" height="22" rx="11" fill="#F1ECFF"/>
+  <circle cx="211" cy="196" r="7" fill="#7857D8"/><text x="208" y="200" fill="white" font-family="Arial,sans-serif" font-size="8" font-weight="700">✦</text>
+  <text x="224" y="200" fill="#6F56CB" font-family="Arial,sans-serif" font-size="9" font-weight="700">STEP 02 · AI ANALYSIS</text>
+  <text x="198" y="231" fill="#29264E" font-family="Arial,sans-serif" font-size="19" font-weight="700">Bakery Website Project</text>
+  <text x="198" y="249" fill="#55516F" font-family="Arial,sans-serif" font-size="11">Development of a modern website for a bakery featuring a menu, online ordering,</text>
+  <text x="198" y="264" fill="#55516F" font-family="Arial,sans-serif" font-size="11">and a contact page, with a budget of ₹20,000 and an ASAP timeline.</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="198" y="277" width="218" height="59" rx="11" fill="#EDFAF5" stroke="#E1F3EA"/><circle cx="220" cy="299" r="10" fill="#39A879"/><text x="216" y="303" fill="white" font-size="11">✓</text><text x="240" y="296" fill="#39926D" font-size="9" font-weight="700">CONFIRMED</text><text x="240" y="315" fill="#29264E" font-size="18" font-weight="700">6</text><text x="240" y="328" fill="#77748A" font-size="9">Explicitly stated</text>
+    <rect x="426" y="277" width="218" height="59" rx="11" fill="#FFF8EC" stroke="#F5ECD8"/><circle cx="448" cy="299" r="10" fill="#E9A43A"/><text x="444" y="303" fill="white" font-size="11">?</text><text x="468" y="296" fill="#A5762C" font-size="9" font-weight="700">UNCLEAR</text><text x="468" y="315" fill="#29264E" font-size="18" font-weight="700">3</text><text x="468" y="328" fill="#77748A" font-size="9">Needs clarification</text>
+    <rect x="654" y="277" width="218" height="59" rx="11" fill="#FFF0F2" stroke="#F7E0E5"/><circle cx="676" cy="299" r="10" fill="#E56578"/><text x="674" y="303" fill="white" font-size="11">!</text><text x="696" y="296" fill="#BF5869" font-size="9" font-weight="700">MISSING</text><text x="696" y="315" fill="#29264E" font-size="18" font-weight="700">3</text><text x="696" y="328" fill="#77748A" font-size="9">Not provided yet</text>
+    <rect x="882" y="277" width="236" height="59" rx="11" fill="#F2EEFF" stroke="#E9E3FA"/><circle cx="904" cy="299" r="10" fill="#795BDA"/><text x="900" y="303" fill="white" font-size="11">✓</text><text x="924" y="296" fill="#6D56C1" font-size="9" font-weight="700">DELIVERABLES</text><text x="924" y="315" fill="#29264E" font-size="18" font-weight="700">4</text><text x="924" y="328" fill="#77748A" font-size="9">Requested outputs</text>
+  </g>
+  <rect x="198" y="349" width="303" height="177" rx="11" fill="#FCFBFF" stroke="#EAE6F5"/>
+  <circle cx="216" cy="370" r="9" fill="#F1EDFF"/><text x="213" y="374" fill="#7159CB" font-family="Arial,sans-serif" font-size="12">?</text><text x="232" y="373" fill="#302D55" font-family="Arial,sans-serif" font-size="11" font-weight="700">Prioritised Questions</text><text x="211" y="391" fill="#918DA3" font-family="Arial,sans-serif" font-size="8">Ask these to get the full picture</text>
+  <path d="M211 402h277M211 436h277M211 470h277" stroke="#EEECF3"/>
+  <text x="213" y="421" fill="#7D69CC" font-family="Arial,sans-serif" font-size="9">1</text><text x="232" y="421" fill="#514E68" font-family="Arial,sans-serif" font-size="9">What specific date or timeframe does ‘ASAP’ mean?</text><rect x="452" y="410" width="35" height="15" rx="7" fill="#FFE9EA"/><text x="460" y="420" fill="#C65A69" font-family="Arial,sans-serif" font-size="7">High</text>
+  <text x="213" y="455" fill="#7D69CC" font-family="Arial,sans-serif" font-size="9">2</text><text x="232" y="455" fill="#514E68" font-family="Arial,sans-serif" font-size="9">What functionality is required for online ordering?</text><rect x="452" y="444" width="35" height="15" rx="7" fill="#FFE9EA"/><text x="460" y="454" fill="#C65A69" font-family="Arial,sans-serif" font-size="7">High</text>
+  <text x="213" y="489" fill="#7D69CC" font-family="Arial,sans-serif" font-size="9">3</text><text x="232" y="489" fill="#514E68" font-family="Arial,sans-serif" font-size="9">Do you have existing brand assets?</text><rect x="442" y="478" width="45" height="15" rx="7" fill="#FFF3DE"/><text x="448" y="488" fill="#A5762C" font-family="Arial,sans-serif" font-size="7">Medium</text>
+  <rect x="513" y="349" width="300" height="177" rx="11" fill="#FCFBFF" stroke="#EAE6F5"/>
+  <circle cx="531" cy="370" r="9" fill="#EBF9F2"/><text x="527" y="374" fill="#38946E" font-family="Arial,sans-serif" font-size="11">▤</text><text x="547" y="373" fill="#302D55" font-family="Arial,sans-serif" font-size="11" font-weight="700">Editable Project Brief</text><text x="526" y="391" fill="#918DA3" font-family="Arial,sans-serif" font-size="8">Generated from confirmed information only</text>
+  <rect x="524" y="400" width="278" height="91" rx="8" fill="white" stroke="#EEEAF5"/>
+  <text x="536" y="419" fill="#55516F" font-family="Arial,sans-serif" font-size="9">Development of a modern website for a bakery,</text><text x="536" y="435" fill="#55516F" font-family="Arial,sans-serif" font-size="9">including a menu, online ordering system, and a</text><text x="536" y="451" fill="#55516F" font-family="Arial,sans-serif" font-size="9">contact page. Budget: ₹20,000. Timeline: ASAP.</text>
+  <rect x="702" y="497" width="98" height="21" rx="7" fill="#7657D7"/><text x="718" y="511" fill="white" font-family="Arial,sans-serif" font-size="8" font-weight="700">✎  Edit brief</text>
+  <rect x="825" y="349" width="293" height="177" rx="11" fill="#FCFBFF" stroke="#EAE6F5"/>
+  <circle cx="843" cy="370" r="9" fill="#EDFAF5"/><text x="839" y="374" fill="#38946E" font-family="Arial,sans-serif" font-size="11">✓</text><text x="859" y="373" fill="#302D55" font-family="Arial,sans-serif" font-size="11" font-weight="700">Deliverables Checklist</text><text x="838" y="391" fill="#38946E" font-family="Arial,sans-serif" font-size="8">0 of 5 completed</text>
+  <path d="M838 403h266M838 428h266M838 453h266M838 478h266M838 503h266" stroke="#EEECF3"/>
+  <g fill="white" stroke="#BFB9D3"><rect x="839" y="410" width="10" height="10" rx="2"/><rect x="839" y="435" width="10" height="10" rx="2"/><rect x="839" y="460" width="10" height="10" rx="2"/><rect x="839" y="485" width="10" height="10" rx="2"/><rect x="839" y="510" width="10" height="10" rx="2"/></g>
+  <g fill="#55516F" font-family="Arial,sans-serif" font-size="8"><text x="858" y="419">Confirm exact deadline date</text><text x="858" y="444">Define online ordering requirements</text><text x="858" y="469">Collect menu items, descriptions,</text><text x="858" y="480">and pricing</text><text x="858" y="499">Gather branding assets</text><text x="858" y="519">Determine hosting and ownership</text></g>
+</svg>
