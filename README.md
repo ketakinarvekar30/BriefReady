@@ -86,10 +86,66 @@ Frontend `frontend/.env`:
 
 Enable public signups and the Email provider in Supabase Auth. To let new users sign in immediately, turn off **Confirm email** in the Email provider settings. Set the local site URL to `http://localhost:5173` and add your local and production app URLs to the Auth redirect URL allowlist. With confirmation disabled, successful signups create a session and BriefReady signs the user in automatically. Restart Vite after changing frontend environment variables.
 
+## Production deployment (Render + Vercel)
+
+Deploy the FastAPI backend to Render and the Vite frontend to Vercel. Both services use this GitHub repository, but each platform must use its own project root.
+
+### Render: backend API
+
+Create a **Web Service** connected to this repository with these settings:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `backend` |
+| Runtime | Python 3 |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| Health Check Path | `/health` |
+
+Add these environment variables in Render:
+
+| Variable | Value |
+| --- | --- |
+| `GEMINI_API_KEY` | Your Gemini API key |
+| `GEMINI_MODEL` | Optional; defaults to `gemini-3.5-flash-lite` |
+| `SUPABASE_URL` | Your Supabase project URL |
+| `SUPABASE_PUBLISHABLE_KEY` | Your Supabase publishable key |
+| `FRONTEND_ORIGINS` | Your Vercel production origin, such as `https://your-app.vercel.app` |
+
+`FRONTEND_ORIGINS` must contain the full frontend origin(s), without trailing slashes. Separate multiple origins with commas. Add any custom production domain explicitly; do not use `*`.
+
+### Vercel: frontend
+
+Create a Vercel project connected to the same repository:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `frontend` |
+| Framework Preset | Vite |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+
+Add these environment variables in Vercel:
+
+| Variable | Value |
+| --- | --- |
+| `VITE_API_BASE_URL` | Your Render service URL, such as `https://your-api.onrender.com` |
+| `VITE_SUPABASE_URL` | Your Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Your Supabase publishable key |
+
+The `frontend/vercel.json` rewrite serves the React app for client-side routes such as `/dashboard/history`, including direct visits and page refreshes.
+
+### Connect and verify the deployments
+
+1. Create both projects and note their production URLs.
+2. Set `VITE_API_BASE_URL` to the Render URL and the frontend Supabase variables in Vercel. Set `FRONTEND_ORIGINS` in Render to the Vercel production origin (and any custom domain), then deploy both services.
+3. In Supabase Auth URL configuration, set the Site URL to the Vercel production URL and add `https://your-app.vercel.app/**` to the redirect URL allowlist (replace the example domain with yours). Keep `http://localhost:5173/**` for local development.
+4. Verify the Render health endpoint at `https://your-api.onrender.com/health`, then sign in and run an analysis on the Vercel site. Redeploy Vercel after changing any `VITE_` variables because they are applied at build time.
+
 ## Important
 - Gemini and Supabase verification configuration belongs in backend environment variables; never commit `.env`. Only Supabase publishable keys belong in `VITE_` variables. Do not use a Supabase service-role key in the frontend.
 - The model output is AI-generated and must be reviewed with the client.
 - Confirmed and unclear evidence is retained only when the returned quote appears verbatim in the source request. This is a basic evidence check, not a guarantee that every AI classification is correct.
 - `/dashboard/*` and `/api/analyse` require a valid Supabase access token; the backend verifies asymmetric JWTs against Supabase JWKS and delegates legacy HS256 token verification to Supabase Auth.
 - Analysis history remains in browser local storage, separated by Supabase user ID; it is not synchronized or backed up to Supabase.
-- Configure the production web host to serve `frontend/dist/index.html` for unknown paths so direct visits and refreshes on `/dashboard/*` resolve to the React app.
+- `frontend/vercel.json` configures the SPA rewrite needed for direct visits and refreshes on `/dashboard/*` when deploying to Vercel.
