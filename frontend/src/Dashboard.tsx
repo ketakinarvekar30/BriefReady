@@ -315,6 +315,7 @@ function Dashboard() {
   const [connection, setConnection] = useState<ConnectionState>({ status: "idle", message: "" });
   const [signOutError, setSignOutError] = useState("");
   const [insightsRange, setInsightsRange] = useState<"30" | "90" | "all">("30");
+  const [insightFocus, setInsightFocus] = useState<"all" | "conflicts" | "scope" | "questions">("all");
 
   const path = location.pathname.replace(/\/+$/, "");
   const section: DashboardSection = path.endsWith("/history")
@@ -336,6 +337,12 @@ function Dashboard() {
   const confirmedShare = result && findingsTotal ? result.confirmed.length / findingsTotal * 100 : 0;
   const unclearShare = result && findingsTotal ? result.unclear.length / findingsTotal * 100 : 0;
   const missingShare = result && findingsTotal ? result.missing.length / findingsTotal * 100 : 0;
+  const answeredQuestionCount = result?.questions.filter(
+    (question) => answers.some((answer) => answer.question === question.question),
+  ).length ?? 0;
+  const clarificationProgress = result?.questions.length
+    ? answeredQuestionCount / result.questions.length * 100
+    : 0;
   const insightsProjects = useMemo(() => {
     if (insightsRange === "all") return history;
     const cutoff = INSIGHTS_REFERENCE_TIME - Number(insightsRange) * 24 * 60 * 60 * 1000;
@@ -387,18 +394,22 @@ function Dashboard() {
     };
   }, [insightsProjects]);
   const insightHighlights = useMemo(() => insightsProjects.flatMap((entry) => {
-    const highlights: { icon: string; tone: string; title: string; description: string }[] = [];
+    const highlights: { kind: "conflicts" | "scope" | "questions"; icon: string; tone: string; title: string; description: string }[] = [];
     if (entry.result.contradictions?.length) {
-      highlights.push({ icon: "!", tone: "rose", title: "Contradiction detected", description: `${entry.result.project_title}: ${entry.result.contradictions[0].description}` });
+      highlights.push({ kind: "conflicts", icon: "!", tone: "rose", title: "Contradiction detected", description: `${entry.result.project_title}: ${entry.result.contradictions[0].description}` });
     }
     if (entry.scopeChanges.length) {
-      highlights.push({ icon: "↗", tone: "amber", title: "Scope change tracked", description: `${entry.result.project_title}: ${entry.scopeChanges.length} scope update${entry.scopeChanges.length === 1 ? "" : "s"} recorded.` });
+      highlights.push({ kind: "scope", icon: "↗", tone: "amber", title: "Scope change tracked", description: `${entry.result.project_title}: ${entry.scopeChanges.length} scope update${entry.scopeChanges.length === 1 ? "" : "s"} recorded.` });
     }
     if (entry.result.questions.some((question) => !entry.answers.some((answer) => answer.question === question.question))) {
-      highlights.push({ icon: "✦", tone: "purple", title: "Clarification needed", description: `${entry.result.project_title}: open questions remain for client review.` });
+      highlights.push({ kind: "questions", icon: "✦", tone: "purple", title: "Clarification needed", description: `${entry.result.project_title}: open questions remain for client review.` });
     }
     return highlights.map((highlight) => ({ ...highlight, entry }));
-  }).slice(0, 5), [insightsProjects]);
+  }), [insightsProjects]);
+  const visibleInsightHighlights = useMemo(
+    () => insightHighlights.filter((item) => insightFocus === "all" || item.kind === insightFocus).slice(0, 5),
+    [insightFocus, insightHighlights],
+  );
   const categoryMax = Math.max(1, ...requirementBreakdown.flatMap((item) => [item.confirmed, item.unclear, item.missing]));
 
   useEffect(() => {
@@ -993,12 +1004,16 @@ function Dashboard() {
             </section>
           ) : section === "insights" ? (
             <section className="page-section insights-page insights-dashboard">
-              <div className="insights-header">
-                <div><span className="workspace-eyebrow">INSIGHTS &amp; ANALYTICS</span><h1>Project Insights</h1><p>Discover trends, recurring gaps, and useful next steps across your project analyses.</p></div>
-                <div className="insights-header-actions">
-                  <label className="insights-range"><span aria-hidden="true">▦</span><select aria-label="Insights date range" value={insightsRange} onChange={(event) => setInsightsRange(event.target.value as "30" | "90" | "all")}><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="all">All time</option></select></label>
-                  <Link className="button-primary" to="/dashboard/new" onClick={beginNewAnalysis}>＋ New analysis</Link>
+              <div className="insights-hero">
+                <div className="insights-header">
+                  <div className="insights-hero-copy"><span className="workspace-eyebrow">INSIGHTS &amp; ANALYTICS</span><h1>Project Insights</h1><p>Discover trends, recurring gaps, and useful next steps across your project analyses.</p></div>
+                  <div className="insights-header-actions">
+                    <label className="insights-range"><span aria-hidden="true">▦</span><select aria-label="Insights date range" value={insightsRange} onChange={(event) => setInsightsRange(event.target.value as "30" | "90" | "all")}><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="all">All time</option></select></label>
+                    <Link className="button-primary" to="/dashboard/new" onClick={beginNewAnalysis}>＋ New analysis</Link>
+                  </div>
                 </div>
+                <div className="insights-hero-art" aria-hidden="true"><div className="insights-art-orbit"><span className="insights-art-core">✦</span><i /><b /></div><div className="insights-art-caption"><span /> Live workspace signals</div></div>
+                <div className="insights-hero-foot"><span><i /> Showing {insightsProjects.length} {insightsProjects.length === 1 ? "project" : "projects"}</span><span>{insightsRange === "all" ? "Across all time" : `Last ${insightsRange} days`}</span></div>
               </div>
               {workspaceLoading ? <div className="history-empty" role="status">Loading project insights…</div> : insightsProjects.length ? <>
                 <div className="insight-stat-grid">
@@ -1011,7 +1026,7 @@ function Dashboard() {
                 <div className="insights-feature-grid">
                   <article className="insights-panel requirements-chart-panel">
                     <header className="insights-panel-heading"><span className="insights-panel-icon violet-icon">▥</span><div><h2>Requirement breakdown</h2><p>Confirmed, unclear, and missing details per project</p></div><div className="insights-legend"><span><i className="legend-confirmed" />Confirmed</span><span><i className="legend-unclear" />Unclear</span><span><i className="legend-missing" />Missing</span></div></header>
-                    <div className="requirement-chart" role="img" aria-label="Requirement counts by project category">
+                    <div className="requirement-chart" role="img" aria-label="Requirement counts by saved project">
                       <div className="chart-y-axis"><span>{categoryMax}</span><span>{Math.round(categoryMax * .66)}</span><span>{Math.round(categoryMax * .33)}</span><span>0</span></div>
                       <div className="chart-groups">{requirementBreakdown.map((category) => <div className="chart-group" key={category.category}>
                         <div className="chart-bars">
@@ -1039,8 +1054,14 @@ function Dashboard() {
                   <article className="insights-panel ranked-insight-panel"><header className="insights-panel-heading"><span className="insights-panel-icon amber-icon">?</span><div><h2>Most common unclear terms</h2><p>Topics that regularly need clarification</p></div></header>
                     {commonUnclearTerms.length ? <ol className="ranked-insight-list unclear-ranking">{commonUnclearTerms.map(([term, count], index) => <li key={term}><span className="rank-number">{index + 1}</span><span className="rank-label">{term}</span><strong className="rank-count">{count}</strong></li>)}</ol> : <p className="insights-empty">No unclear requirements in this period.</p>}
                   </article>
-                  <article className="insights-panel top-insights-panel"><header className="insights-panel-heading"><span className="insights-panel-icon purple-icon">✦</span><div><h2>Top insights</h2><p>Items that may need your attention</p></div></header>
-                    {insightHighlights.length ? <div className="top-insight-list">{insightHighlights.map((item, index) => <button className="top-insight-item" type="button" key={`${item.entry.id}-${item.title}-${index}`} onClick={() => loadHistoryEntry(item.entry)}><span className={`top-insight-icon insight-tone-${item.tone}`}>{item.icon}</span><span><strong>{item.title}</strong><small>{item.description}</small></span><b>›</b></button>)}</div> : <p className="insights-empty">No high-priority insights found. Keep reviewing project details as they change.</p>}
+                  <article className="insights-panel top-insights-panel"><header className="insights-panel-heading"><span className="insights-panel-icon purple-icon">✦</span><div><h2>Top insights</h2><p>Filter priority items across your projects</p></div></header>
+                    <div className="insight-focus-filters" role="group" aria-label="Filter project insights">
+                      <button className={insightFocus === "all" ? "active" : ""} type="button" aria-pressed={insightFocus === "all"} onClick={() => setInsightFocus("all")}>All <span>{insightHighlights.length}</span></button>
+                      <button className={insightFocus === "conflicts" ? "active" : ""} type="button" aria-pressed={insightFocus === "conflicts"} onClick={() => setInsightFocus("conflicts")}>Conflicts <span>{insightHighlights.filter((item) => item.kind === "conflicts").length}</span></button>
+                      <button className={insightFocus === "scope" ? "active" : ""} type="button" aria-pressed={insightFocus === "scope"} onClick={() => setInsightFocus("scope")}>Scope <span>{insightHighlights.filter((item) => item.kind === "scope").length}</span></button>
+                      <button className={insightFocus === "questions" ? "active" : ""} type="button" aria-pressed={insightFocus === "questions"} onClick={() => setInsightFocus("questions")}>Questions <span>{insightHighlights.filter((item) => item.kind === "questions").length}</span></button>
+                    </div>
+                    {visibleInsightHighlights.length ? <div className="top-insight-list">{visibleInsightHighlights.map((item, index) => <button className="top-insight-item" type="button" key={`${item.entry.id}-${item.title}-${index}`} onClick={() => loadHistoryEntry(item.entry)}><span className={`top-insight-icon insight-tone-${item.tone}`}>{item.icon}</span><span><strong>{item.title}</strong><small>{item.description}</small></span><b>›</b></button>)}</div> : <p className="insights-empty">{insightFocus === "all" ? "No high-priority insights found. Keep reviewing project details as they change." : `No ${insightFocus === "conflicts" ? "conflicts" : insightFocus === "scope" ? "scope changes" : "open questions"} found for this period.`}</p>}
                   </article>
                 </div>
 
@@ -1124,6 +1145,11 @@ function Dashboard() {
                         <span><i className="breakdown-unclear" /> Unclear <strong>{result.unclear.length}</strong></span>
                         <span><i className="breakdown-missing" /> Missing <strong>{result.missing.length}</strong></span>
                       </div>
+                    </div>
+                    <div className="analysis-clarification-progress">
+                      <div className="clarification-progress-heading"><span>CLIENT CLARIFICATION</span><strong>{answeredQuestionCount}<small>/{result.questions.length}</small></strong></div>
+                      <div className="clarification-progress-track" role="progressbar" aria-label="Client clarification progress" aria-valuemin={0} aria-valuemax={Math.max(1, result.questions.length)} aria-valuenow={answeredQuestionCount}><span style={{ width: `${clarificationProgress}%` }} /></div>
+                      <p>{result.questions.length ? `${result.questions.length - answeredQuestionCount} open question${result.questions.length - answeredQuestionCount === 1 ? "" : "s"} still need an answer` : "No clarification questions were generated"}</p>
                     </div>
                   </div>
 
