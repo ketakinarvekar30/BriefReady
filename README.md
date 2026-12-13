@@ -5,20 +5,26 @@ BriefReady turns an unstructured client request into an evidence-led project bri
 ## Features
 - Turn a client request into a structured, evidence-led project analysis.
 - Review confirmed details and unclear statements with their source quotes.
+- See confidence scores and explanations for classified requirements, and flag conflicting instructions for client review.
 - Surface missing information as decisions to confirm, with deliverables and requested features grouped separately.
-- See a visual breakdown of confirmed, unclear, and missing items, and expand the original request for reference.
-- Review follow-up questions by priority, edit the generated project brief, and track checklist progress.
+- Review a visual breakdown of confirmed, unclear, and missing details, and expand the original request for reference.
+- Record client answers, track clarification progress, and preserve unresolved questions in the editable brief.
+- Compare new requests with the original scope, record scope changes, and use suggested milestones as planning estimates—not committed deadlines.
+- Save multiple projects to a private, cloud-synced workspace and reopen them across devices.
+- Share a time-limited client review link for approvals or requested changes.
+- Export the reviewed brief as PDF or DOCX.
 - Copy the brief or questions with an on-screen confirmation.
 - Validate AI output in the backend and keep Gemini credentials out of the frontend.
 
 ## Frontend pages
 - `/` is the public landing page with a static product preview and product tour.
 - The landing page includes an About section; `/login` and `/signup` use Supabase email authentication.
-- `/dashboard` is the separate analysis workspace.
+- `/dashboard` is the analysis workspace. It presents findings, confidence explanations, contradictions, suggested milestones, client questions and answers, scope changes, approval, and an editable brief.
 - `/dashboard/new`, `/dashboard/templates`, `/dashboard/insights`, `/dashboard/history`, and `/dashboard/settings` provide the workspace navigation.
+- The workspace uses a responsive sidebar on larger screens and collapsible navigation on smaller screens.
 - Project analyses are stored in Supabase Postgres per signed-in account and sync across devices; requests are analysed by the authenticated FastAPI/Gemini backend.
-- Client answers, edited briefs, and scope changes are saved with each project. Reviewed briefs can be downloaded as PDF or DOCX.
-- Requirement confidence, conflict checks, suggested milestone plans, request-language selection, scope comparisons, and per-project insights are available in the workspace.
+- Client answers, edited briefs, and scope changes are saved with each project.
+- Insights supports 30-day, 90-day, and all-time views, with requirement counts by project, available confidence-score summaries, frequently missing or unclear details, and filters for conflicts, scope changes, and unanswered questions. Older analyses without stored confidence scores are excluded from confidence averages.
 - Client review links allow a reviewer to read the shared brief and submit approval or change requests without a BriefReady account. Treat the link as private access and share it only with the intended reviewer.
 - Supported analysis languages: English, Hindi, Spanish, French, German, Portuguese, Japanese, and Arabic. Timeline estimates are AI suggestions, not committed deadlines.
 - Templates populate editable request starters; Insights summarize saved projects; Settings supports backend health checks and cloud history export/clear.
