@@ -32,10 +32,42 @@ BriefReady turns an unstructured client request into an evidence-led project bri
 ## Stack
 React, TypeScript, Vite, Supabase Auth and Postgres, CSS, Python, FastAPI, PyJWT, Google GenAI SDK, Gemini, python-docx, ReportLab.
 
-## Local setup
+## Run locally from a fresh clone
 
-### 1. Backend (Windows PowerShell)
-Open a terminal in the repository root:
+### Prerequisites
+
+- Git
+- Python 3.10 or later and `pip`
+- Node.js 20.19+ or 22.12+ and npm
+- A Supabase project (free tier is sufficient for development)
+- A Google Gemini API key
+
+### 1. Clone the repository
+
+Open PowerShell and run:
+
+```powershell
+git clone https://github.com/ketakinarvekar30/BriefReady.git
+cd BriefReady
+```
+
+### 2. Create and configure Supabase
+
+1. Create a project at [supabase.com/dashboard](https://supabase.com/dashboard). Wait for the database to finish provisioning.
+2. In **Project Settings → API Keys**, copy the **Project URL** and a **Publishable key** (the `sb_publishable_...` key). The older `anon` key is also supported. Never use the `service_role` or secret key in frontend settings.
+3. Open **SQL Editor** in the Supabase dashboard. For a new project, open and run each SQL file under `frontend/supabase/migrations/`, one at a time in filename order:
+   - `20261212000000_create_projects.sql`
+   - `20261213000000_add_approval_workflow.sql`
+   - `20261213000001_add_client_review_links.sql`
+   Run the first migration only once: it creates the table and policies and is not intended to be reapplied to a database where those policies already exist.
+4. In **Authentication → Providers → Email**, make sure Email sign-in is enabled. For immediate sign-in after signup during local development, turn off **Confirm email**. If you leave confirmation enabled, users must confirm through the email link before signing in.
+5. In **Authentication → URL Configuration**, set **Site URL** to `http://localhost:5173` and add `http://localhost:5173/**` and `http://127.0.0.1:5173/**` to the redirect URL allowlist.
+
+No Supabase CLI is required; migrations can be run in the dashboard SQL Editor. If the projects migration has already been applied to this Supabase project, do not run it again; run only any later migrations that have not yet been applied.
+
+### 3. Configure and start the backend
+
+Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/app/apikey). Then, in a new PowerShell terminal from the repository root:
 
 ```powershell
 cd backend
@@ -43,61 +75,103 @@ py -m venv venv
 .\venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+Copy-Item .env.example .env
 notepad .env
 ```
 
-Put your Gemini key, Supabase project URL, and Supabase publishable key in `backend/.env`. Do not add quotes. Save and close Notepad. Never use a service-role key in the frontend or expose it in logs.
+Fill in `backend/.env`:
 
-Start the API:
+| Variable | Value |
+| --- | --- |
+| `GEMINI_API_KEY` | Your Google AI Studio API key; required to analyse requests |
+| `GEMINI_MODEL` | Leave the example default unless you want to use another supported Gemini model |
+| `APP_ENV` | Keep `development` for local work |
+| `FRONTEND_ORIGINS` | Keep the example localhost origins when using Vite's default port |
+| `SUPABASE_URL` | The Project URL copied from Supabase |
+| `SUPABASE_PUBLISHABLE_KEY` | The Supabase Publishable key copied above |
+
+Do not add quotes around values. Save and close Notepad. Keep this file private. The backend uses `SUPABASE_URL` to verify Supabase sessions and the publishable key for legacy Supabase token verification. Never put a Supabase service-role/secret key in either `.env` file.
+
+Start the API in that terminal:
 
 ```powershell
 uvicorn main:app --reload
 ```
 
-Check `http://127.0.0.1:8000/health` and `http://127.0.0.1:8000/docs`.
+Leave it running. Visit `http://127.0.0.1:8000/health`; the response should say `"status":"healthy"` and, after adding the Gemini key, `"ai_configured":true`. Interactive API documentation is at `http://127.0.0.1:8000/docs`.
 
-### 2. Frontend
-Open a second terminal at the repository root. Copy `frontend/.env.example` to `frontend/.env`, then set the same Supabase project URL and publishable key there:
+### 4. Configure and start the frontend
+
+Open a second PowerShell terminal in the repository root:
 
 ```powershell
 cd frontend
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-npm install
+Copy-Item .env.example .env
+notepad .env
+```
+
+Set the following values in `frontend/.env` (the Supabase values must belong to the same project used by the backend):
+
+| Variable | Value |
+| --- | --- |
+| `VITE_API_BASE_URL` | Keep `http://127.0.0.1:8000` for local development |
+| `VITE_SUPABASE_URL` | The Supabase Project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | The Supabase Publishable key; the older anon key is also supported |
+| `VITE_DEMO_EMAIL` and `VITE_DEMO_PASSWORD` | Optional; leave empty to hide the demo sign-in button |
+
+Save and close Notepad, then install the exact locked frontend dependencies and start Vite:
+
+```powershell
+npm ci
 npm run dev
 ```
 
-If `frontend/.env` already exists, add the Supabase variables without replacing its existing values. Open the local Vite URL shown in the terminal, normally `http://localhost:5173`.
+Leave this terminal running and open the local URL printed by Vite (by default, `http://localhost:5173`). Create an account with **Sign up**, then sign in. The backend and frontend must both be running, and both `.env` files must point to the same Supabase project. Restart the backend or Vite after changing its environment file.
+
+### Environment variable reference
+
+Backend `backend/.env`:
+- `GEMINI_API_KEY`: secret Google AI Studio key used by the backend only.
+- `GEMINI_MODEL`: optional Gemini model name; defaults to `gemini-3.5-flash-lite`.
+- `APP_ENV`: environment label; defaults to `development`.
+- `FRONTEND_ORIGINS`: comma-separated allowed frontend origins; defaults to localhost ports `5173`.
+- `SUPABASE_URL`: Supabase project URL used to verify access tokens.
+- `SUPABASE_PUBLISHABLE_KEY`: Supabase publishable key used for legacy HS256 verification; `SUPABASE_ANON_KEY` is accepted as a legacy variable name.
+
+Frontend `frontend/.env`:
+- `VITE_API_BASE_URL`: FastAPI base URL.
+- `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`: public Supabase project settings used by the browser client. A publishable/anon key is intended for browser use; never use a service-role/secret key here.
+- Optional `VITE_DEMO_EMAIL` and `VITE_DEMO_PASSWORD`: enable the competition demo sign-in button. Create a dedicated Supabase Auth account with non-sensitive sample data first. These Vite values are included in the public frontend build; never use a personal or production account.
 
 ## Development checks
 
-Run the backend tests from the `backend` directory with its virtual environment activated:
+Run backend tests from the `backend` directory with its virtual environment activated:
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-Run the frontend checks from the `frontend` directory:
+Run frontend checks from the `frontend` directory:
 
 ```powershell
 npm run lint
 npm run build
 ```
 
-## Supabase setup
+## Troubleshooting
 
-Before using the project workspace, run the SQL files in `frontend/supabase/migrations/` in filename order in the Supabase SQL Editor. For an existing installation that already ran the original projects migration, run the newer `20261213000000_add_approval_workflow.sql` and `20261213000001_add_client_review_links.sql` migrations. The client-review migration enables token-protected public review RPCs; anyone with an unexpired project review link can view that brief and submit an approval or change request. Review links expire after 30 days. Analysis history already stored in the browser is imported into the cloud workspace the first time it is opened.
+- **The frontend says Supabase is not configured:** check `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `frontend/.env`, then restart Vite.
+- **The API reports Supabase authentication is not configured:** set `SUPABASE_URL` in `backend/.env` (and the publishable key for legacy tokens), then restart Uvicorn.
+- **Analysis fails because Gemini is not configured:** set `GEMINI_API_KEY` in `backend/.env`, then restart Uvicorn. Check `/health` for `ai_configured`.
+- **Browser reports a CORS error:** ensure `FRONTEND_ORIGINS` includes the exact origin shown in the browser address bar, without a trailing slash, then restart the backend.
+- **A migration fails because a policy or column already exists:** do not rerun the original projects migration. Check which migrations have already been applied and run only the missing later migrations.
+- **Signup asks for email confirmation:** confirm the address using the email link, or disable **Confirm email** in the Supabase Email provider settings for local development.
 
-Backend `backend/.env`:
-- `SUPABASE_URL`: project URL, also used to fetch signing keys for asymmetric JWTs
-- `SUPABASE_PUBLISHABLE_KEY`: publishable key used to verify legacy HS256 tokens through Supabase Auth; `SUPABASE_ANON_KEY` is accepted as a legacy variable name
+## Supabase data and client reviews
 
-Frontend `frontend/.env`:
-- `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`: public Supabase project settings needed by the Supabase client
-- `VITE_API_BASE_URL`: FastAPI base URL
-- Optional `VITE_DEMO_EMAIL` and `VITE_DEMO_PASSWORD`: enable the competition demo sign-in button. Create a dedicated Supabase Auth user with sample data first. These Vite values are public in the deployed site; use only a disposable demo account with non-sensitive sample data, never a personal or production account.
+Projects are stored in Supabase Postgres with row-level security. Each signed-in user can access only their own projects. Existing browser-local analysis history is imported when the cloud project table is empty for that account.
 
-Enable public signups and the Email provider in Supabase Auth. To let new users sign in immediately, turn off **Confirm email** in the Email provider settings. Set the local site URL to `http://localhost:5173` and add your local and production app URLs to the Auth redirect URL allowlist. With confirmation disabled, successful signups create a session and BriefReady signs the user in automatically. Restart Vite after changing frontend environment variables.
+The client review migration adds restricted RPCs for token-protected public review links. Anyone with an unexpired project review link can view that shared brief and submit an approval or change request; links expire after 30 days. Treat the URL as private access and share it only with the intended reviewer.
 
 ## Production deployment (Render + Vercel)
 
