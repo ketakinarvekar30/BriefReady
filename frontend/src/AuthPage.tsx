@@ -4,6 +4,9 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react
 import { useAuth } from "./auth/AuthContext";
 import { supabase, supabaseConfigurationError } from "./auth/supabase";
 
+const DEMO_EMAIL = (import.meta.env.VITE_DEMO_EMAIL || "").trim();
+const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD || "";
+
 function AuthPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -69,6 +72,30 @@ function AuthPage() {
     }
   }
 
+  async function handleDemoSignIn() {
+    setFormError("");
+    setNotice("");
+    if (!supabase) {
+      setFormError(supabaseConfigurationError || "Supabase authentication is not configured.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: DEMO_EMAIL,
+        password: DEMO_PASSWORD,
+      });
+      if (error) throw error;
+      if (!data.session) throw new Error("Supabase did not return a demo sign-in session. Please try again.");
+      navigate(redirectPath, { replace: true });
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Could not sign in to the demo account.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   const alternatePath = isSignup ? "/login" : "/signup";
 
   return (
@@ -105,6 +132,16 @@ function AuthPage() {
             {notice && <p className="auth-form-notice" role="status">{notice}</p>}
             <button className="button-primary auth-submit" type="submit" disabled={!configured || submitting || loading}>{submitting ? "Please wait…" : isSignup ? "Create account" : "Sign in"} <span>→</span></button>
           </form>
+          {!isSignup && DEMO_EMAIL && DEMO_PASSWORD && (
+            <button
+              className="button-secondary auth-demo-button"
+              type="button"
+              onClick={() => void handleDemoSignIn()}
+              disabled={!configured || submitting || loading}
+            >
+              {submitting ? "Signing in to demo…" : "Try the demo account"}
+            </button>
+          )}
           <p className="auth-disclaimer">Your password is sent directly to Supabase Auth. BriefReady does not store passwords.</p>
           <div className="auth-divider"><span /> <span>OR</span> <span /></div>
           <Link className="auth-workspace-link" to="/">Back to BriefReady <span>→</span></Link>

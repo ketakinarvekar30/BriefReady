@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import AuthPage from "./AuthPage";
 import Dashboard from "./Dashboard";
 import LandingPage from "./LandingPage";
+import ClientReviewPage from "./ClientReviewPage";
 import { AuthProvider } from "./auth/AuthProvider";
 import { useAuth } from "./auth/AuthContext";
 import "./App.css";
@@ -28,6 +29,7 @@ function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<AuthPage key="login" />} />
           <Route path="/signup" element={<AuthPage key="signup" />} />
+          <Route path="/review/:token" element={<ClientReviewPage />} />
           <Route path="/dashboard/*" element={<ProtectedDashboard />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

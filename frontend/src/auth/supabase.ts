@@ -1,4 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "./database.types";
 
 const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || "").trim();
 const supabaseKey = (
@@ -7,7 +9,7 @@ const supabaseKey = (
   ""
 ).trim();
 
-export let supabase: ReturnType<typeof createClient> | null = null;
+export let supabase: SupabaseClient<Database> | null = null;
 export let supabaseConfigurationError = "";
 
 if (!supabaseUrl || !supabaseKey) {
@@ -21,7 +23,7 @@ if (!supabaseUrl || !supabaseKey) {
       throw new Error("Supabase URL must use HTTPS outside localhost.");
     }
 
-    supabase = createClient(supabaseUrl, supabaseKey, {
+    supabase = createClient<Database>(supabaseUrl, supabaseKey, {
       auth: {
         autoRefreshToken: true,
         detectSessionInUrl: true,
